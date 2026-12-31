@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>ATS Maintenance ERP</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+    body, html { width: 100%; height: 100%; overflow: hidden; background-color: #f4f7f6; }
+
+    /* Top Header & 3-Dot Menu */
+    .header {
+      height: 56px; background: #1e293b; color: white;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 0 15px; box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+      position: relative; z-index: 1000;
+    }
+    .header-left { display: flex; align-items: center; gap: 10px; }
+    .header-left img { width: 32px; height: 32px; border-radius: 6px; object-fit: cover; background: white; }
+    .header-title { font-size: 16px; font-weight: 600; }
+
+    .menu-btn {
+      background: none; border: none; color: white; font-size: 24px;
+      cursor: pointer; padding: 5px 10px; border-radius: 50%;
+    }
+    .menu-btn:active { background: rgba(255,255,255,0.1); }
+
+    /* Dropdown Menu (Works Offline) */
+    .dropdown {
+      position: absolute; top: 56px; right: 10px; width: 250px;
+      background: white; border-radius: 8px; box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+      display: none; flex-direction: column; overflow: hidden; z-index: 1001;
+    }
+    .dropdown.show { display: flex; }
+    .dropdown-item {
+      padding: 13px 16px; border-bottom: 1px solid #f1f5f9;
+      color: #334155; font-size: 14px; font-weight: 500;
+      cursor: pointer; text-align: left; background: white; border-left: none; border-right: none; border-top: none;
+    }
+    .dropdown-item:hover, .dropdown-item.active { background: #e2e8f0; color: #0f172a; font-weight: 600; }
+
+    /* Main Content Area */
+    .content { width: 100%; height: calc(100% - 56px); position: relative; }
+
+    /* Welcome Screen (Offline Ready) */
+    #welcome-screen {
+      width: 100%; height: 100%; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center;
+      padding: 20px; background: linear-gradient(135deg, #ffffff 0%, #e2e8f0 100%);
+    }
+    #welcome-screen img {
+      width: 110px; height: 110px; border-radius: 20px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.12); margin-bottom: 20px; background: white; padding: 5px;
+    }
+    #welcome-screen h1 { font-size: 22px; color: #1e293b; margin-bottom: 8px; }
+    #welcome-screen p { font-size: 14px; color: #64748b; margin-bottom: 25px; max-width: 300px; }
+    .start-btn {
+      background: #2563eb; color: white; border: none; padding: 12px 28px;
+      font-size: 15px; font-weight: 600; border-radius: 25px; cursor: pointer;
+      box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+    }
+
+    /* Iframe Container */
+    #app-frame {
+      width: 100%; height: 100%; border: none; display: none;
+      /* Google Apps Script Banner Hide Trick */
+      margin-top: -42px; height: calc(100% + 42px);
+    }
+
+    /* Offline Notice Banner */
+    #offline-banner {
+      display: none; background: #ef4444; color: white; text-align: center;
+      font-size: 12px; padding: 4px; position: absolute; top: 0; width: 100%; z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top Bar -->
+  <div class="header">
+    <div class="header-left" onclick="showWelcome()">
+      <img src="logo.png" alt="Logo" onerror="this.style.display='none'">
+      <span class="header-title" id="page-title">Welcome</span>
+    </div>
+    <button class="menu-btn" onclick="toggleMenu()">&#8942;</button>
+  </div>
+
+  <!-- 3-Dot Dropdown Menu -->
+  <div class="dropdown" id="menu-dropdown">
+    <button class="dropdown-item" onclick="showWelcome()">🏠 Home / Welcome</button>
+    <button class="dropdown-item" onclick="loadApp('Loan Machine Gate Pass', 'YOUR_LINK_1')">1. Loan Machine Gate Pass</button>
+    <button class="dropdown-item" onclick="loadApp('Night Bill', 'YOUR_LINK_2')">2. Night Bill</button>
+    <button class="dropdown-item" onclick="loadApp('Rent Machine Management', 'YOUR_LINK_3')">3. Rent Machine Management</button>
+    <button class="dropdown-item" onclick="loadApp('Preventive Planning', 'YOUR_LINK_4')">4. Preventive Planning</button>
+    <button class="dropdown-item" onclick="loadApp('Workshop Billing', 'YOUR_LINK_5')">5. Workshop Billing</button>
+    <button class="dropdown-item" onclick="loadApp('Machine Setting', 'YOUR_LINK_6')">6. Machine Setting</button>
+    <button class="dropdown-item" onclick="loadApp('QR Code', 'YOUR_LINK_7')">7. QR Code</button>
+    <button class="dropdown-item" onclick="loadApp('Parts GatePass', 'YOUR_LINK_8')">8. Parts GatePass</button>
+  </div>
+
+  <!-- Content Area -->
+  <div class="content">
+    <div id="offline-banner">আপনি এখন অফলাইনে আছেন। ডাটা লোড করতে ইন্টারনেট সংযোগ দিন।</div>
+
+    <!-- Welcome Page -->
+    <div id="welcome-screen">
+      <img src="logo.png" alt="App Logo" onerror="this.src='https://placeholder.com'">
+      <h1>স্বাগতম!</h1>
+      <p>সকল মেশিন ও মেইনটেন্যান্স রিপোর্ট এক অ্যাপে। শুরু করতে নিচের বাটনে অথবা উপরের ৩-ডট মেনুতে ক্লিক করুন।</p>
+      <button class="start-btn" onclick="toggleMenu()">মেনু ওপেন করুন &#9776;</button>
+    </div>
+
+    <!-- Web App Loader -->
+    <iframe id="app-frame" src=""></iframe>
+  </div>
+
+  <script>
+    const dropdown = document.getElementById('menu-dropdown');
+    const welcomeScreen = document.getElementById('welcome-screen');
+    const appFrame = document.getElementById('app-frame');
+    const pageTitle = document.getElementById('page-title');
+    const offlineBanner = document.getElementById('offline-banner');
+
+    function toggleMenu() {
+      dropdown.classList.toggle('show');
+    }
+
+    // মেনুর বাইরে ক্লিক করলে মেনু বন্ধ হবে
+    window.onclick = function(event) {
+      if (!event.target.matches('.menu-btn') && !event.target.matches('.start-btn')) {
+        if (dropdown.classList.contains('show')) {
+          dropdown.classList.remove('show');
+        }
+      }
+    }
+
+    function showWelcome() {
+      welcomeScreen.style.display = 'flex';
+      appFrame.style.display = 'none';
+      appFrame.src = '';
+      pageTitle.innerText = 'Welcome';
+      dropdown.classList.remove('show');
+    }
+
+    function loadApp(title, url) {
+      pageTitle.innerText = title;
+      welcomeScreen.style.display = 'none';
+      appFrame.style.display = 'block';
+      appFrame.src = url;
+      dropdown.classList.remove('show');
+    }
+
+    // অফলাইন ও অনলাইন চেক
+    window.addEventListener('offline', () => { offlineBanner.style.display = 'block'; });
+    window.addEventListener('online', () => { offlineBanner.style.display = 'none'; });
+    if (!navigator.onLine) { offlineBanner.style.display = 'block'; }
+  </script>
+</body>
+</html>
