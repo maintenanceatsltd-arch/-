@@ -21,12 +21,12 @@
     "productName": "Machine ERP",
     "files": [
       "main.js",
-      "www/**/*",
-      "icon.png"
+      "index.html",
+      "Logo.png"
     ],
     "win": {
       "target": "nsis",
-      "icon": "icon.png"
+      "icon": "Logo.png"
     },
     "nsis": {
       "oneClick": false,
